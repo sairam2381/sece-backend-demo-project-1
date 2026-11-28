@@ -1,5 +1,8 @@
 const express = require("express");
 const app = express();
+const data = require("./db/db");
+const User = require("./models/users");
+data.connect();
 app.get("/", (req, res) => {
   return res.json({
     id: 1,
@@ -24,6 +27,20 @@ app.get("/", (req, res) => {
       bs: "harness real-time e-markets",
     },
   });
+});
+app.get("/userDetails", async (req, res) => {
+  try {
+    const details = await User.find({});
+    return res.status(200).json({
+      success: true,
+      data: details,
+    });
+  } catch (e) {
+    return res.status(404).json({
+      success: false,
+      message: "Error",
+    });
+  }
 });
 app.listen(29000, async () => {
   console.log("APP is running");
