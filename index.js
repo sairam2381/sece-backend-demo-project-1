@@ -2,11 +2,12 @@ const express = require("express");
 const app = express();
 const data = require("./db/db");
 const User = require("./models/users");
+const router = express.Router();
 data.connect();
 
 // Parse incoming JSON and HTML form request bodies before routes access req.body.
 app.use(express.json());
-// app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req, res) => {
   return res.json({
@@ -33,7 +34,7 @@ app.get("/", (req, res) => {
     },
   });
 });
-app.get("/userDetails", async (req, res) => {
+router.get("/userDetails", async (req, res) => {
   try {
     const details = await User.find({});
     return res.status(200).json({
@@ -47,7 +48,7 @@ app.get("/userDetails", async (req, res) => {
     });
   }
 });
-app.post("/createUser", async (req, res) => {
+router.post("/createUser", async (req, res) => {
   try {
     const { email, name, age } = req.body;
     if (!email || !name || !age) {
@@ -73,6 +74,39 @@ app.post("/createUser", async (req, res) => {
     });
   }
 });
+
+router.get("/getUser", async (req, res) => {
+  try {
+    const { id, name } = req.query;
+    console.log("Name:", name);
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "we are not able to get the id",
+      });
+    }
+    const getDetails = await User.findById(id);
+    if (!getDetails) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: getDetails,
+    });
+  } catch (e) {
+    return res.status(404).json({
+      success: false,
+      message: e.message,
+    });
+  }
+});
+
+// Attach the router so its routes are available on the Express app.
+app.use(router);
+
 app.listen(29000, async () => {
   console.log("APP is running");
 });
