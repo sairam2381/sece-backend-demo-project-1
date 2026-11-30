@@ -42,6 +42,26 @@ app.get("/userDetails", async (req, res) => {
     });
   }
 });
+app.post("/createUser", async (req, res) => {
+  try {
+    const { email, name, age } = req.body;
+    const insertData = await User.insertOne({
+      email: email,
+      name: name,
+      age: age,
+    });
+    return res.status(200).json({
+      success: true,
+      message: "User is created",
+    });
+  } catch (e) {
+    console.log("Error:", e);
+    return res.status(404).json({
+      success: false,
+      message: e,
+    });
+  }
+});
 app.listen(29000, async () => {
   console.log("APP is running");
 });
