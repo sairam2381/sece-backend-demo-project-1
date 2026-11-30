@@ -3,6 +3,11 @@ const app = express();
 const data = require("./db/db");
 const User = require("./models/users");
 data.connect();
+
+// Parse incoming JSON and HTML form request bodies before routes access req.body.
+app.use(express.json());
+// app.use(express.urlencoded({ extended: true }));
+
 app.get("/", (req, res) => {
   return res.json({
     id: 1,
@@ -45,12 +50,18 @@ app.get("/userDetails", async (req, res) => {
 app.post("/createUser", async (req, res) => {
   try {
     const { email, name, age } = req.body;
+    if (!email || !name || !age) {
+      return res.status(400).json({
+        success: false,
+        message: "some data is missing",
+      });
+    }
     const insertData = await User.insertOne({
       email: email,
       name: name,
       age: age,
     });
-    return res.status(200).json({
+    return res.status(201).json({
       success: true,
       message: "User is created",
     });
