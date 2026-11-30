@@ -80,6 +80,7 @@ router.get("/getUser", async (req, res) => {
     const { id, name } = req.query;
 
     console.log("Name:", name);
+    console.log("Id:", id);
     if (!id) {
       return res.status(400).json({
         success: false,
@@ -109,7 +110,7 @@ router.get("/getUserOne/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    console.log("Name:", id);
+    console.log("Name Dhoni:", id);
     if (!id) {
       return res.status(400).json({
         success: false,
