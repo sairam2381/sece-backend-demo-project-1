@@ -78,6 +78,7 @@ router.post("/createUser", async (req, res) => {
 router.get("/getUser", async (req, res) => {
   try {
     const { id, name } = req.query;
+
     console.log("Name:", name);
     if (!id) {
       return res.status(400).json({
@@ -104,6 +105,35 @@ router.get("/getUser", async (req, res) => {
   }
 });
 
+router.get("/getUserOne", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    console.log("Name:", id);
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "we are not able to get the id",
+      });
+    }
+    const getDetails = await User.findById(id);
+    if (!getDetails) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: getDetails,
+    });
+  } catch (e) {
+    return res.status(404).json({
+      success: false,
+      message: e.message,
+    });
+  }
+});
 // Attach the router so its routes are available on the Express app.
 app.use(router);
 
