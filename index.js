@@ -143,15 +143,18 @@ router.get("/getUserOne/:id", async (req, res) => {
     });
   }
 });
-router.get("/getUserFullDetails", async (req, res) => {
+router.get("/getUserFullDetails/:id", async (req, res) => {
   try {
-    const { id } = req.query;
-    const details = User.findById(id);
+    const { id } = req.params;
+    // console.log("params ID:", id);
+    const details = await User.findById(id);
+    console.log("Details:", details);
     return res.status(200).json({
       success: true,
       data: details,
     });
   } catch (e) {
+    console.log("Error:", e);
     return res.status(404).json({
       success: false,
       message: e.message,
